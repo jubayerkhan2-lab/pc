@@ -1,0 +1,79 @@
+{
+  "plugins": {
+    "n8n-skills": {
+      "enabled": true,
+      "installProvenance": {
+        "installedAt": "2026-12-11T02:22:16.063999900Z"
+      },
+      "installedFrom": {
+        "id": "antigravity-plugins-partners/plugin/n8n-skills",
+        "marketplace": "antigravity-plugins-partners",
+        "version": "1.3.0"
+      },
+      "mcp": {
+        "n8n-skills_n8n-mcp": {
+          "variables": {
+            "N8N_MCP_URL": "http://localhost:5678/mcp-server/http"
+          }
+        }
+      }
+    },
+    "swarm": {
+      "enabled": true
+    }
+  },
+  "userSettings": {
+    "agentSoundVolume": 100,
+    "autoExecutionPolicy": "CASCADE_COMMANDS_AUTO_EXECUTION_EAGER",
+    "browserJsExecutionPolicy": "BROWSER_JS_EXECUTION_POLICY_TURBO",
+    "cliRemoteControlHostname": "desktop-gritton-quantum-wave",
+    "conversationWidth": "CONVERSATION_WIDTH_WIDE",
+    "enableNotificationsForSpecialEvents": false,
+    "enableSoundsForSpecialEvents": true,
+    "enableTerminalSandbox": false,
+    "globalPermissionGrants": {
+      "allow": [
+        "read_file(C:/Users/hp/.gemini/GEMINI.md)",
+        "command(Get-ChildItem \"C:\\Users\\hp\\.gemini\\config\\skills\", \"C:\\Users\\hp\\.agents\\skills\", \"C:\\Users\\hp\\.gemini\\skills\" -ErrorAction SilentlyContinue | Select-Object FullName)",
+        "command(Get-ChildItem \"C:\\Users\\hp\\.agents\\skills\\hyperframes\\references\" -Recurse -File | Select-Object FullName; npx --yes hyperframes@latest init --help 2\u003e\u00261)",
+        "read_file(C:/Users/hp/.agents/skills/hyperframes/references/film.md)",
+        "read_file(C:/Users/hp/.agents/skills/hyperframes/references/storyboard.md)",
+        "read_file(C:/Users/hp/.agents/skills/hyperframes/references/types/launch.md)",
+        "read_file(C:/Users/hp/.agents/skills/hyperframes/references/types/vertical.md)",
+        "command(cd \"c:\\Users\\hp\\Downloads\\Antigravity\\video with hyper frame\"; npx --yes hyperframes@latest init . --resolution portrait --skill=hyperframes --skip-skills --non-interactive 2\u003e\u00261; Get-ChildItem -Force | Select-Object Name, Mode)",
+        "read_file(C:/Users/hp/.agents/skills/hyperframes/references/storyboard-format.md)",
+        "read_file(C:/Users/hp/.agents/skills/hyperframes/references/story.md)",
+        "read_file(C:/Users/hp/.agents/skills/hyperframes/references/spec.md)",
+        "command(npx --yes hyperframes@latest capture --help 2\u003e\u00261)",
+        "command(cd \"c:\\Users\\hp\\Downloads\\Antigravity\\video with hyper frame\"; npx --yes hyperframes@latest capture https://onthewaybd.vercel.app -o ./capture --json 2\u003e\u00261)",
+        "command(Get-ChildItem \"c:\\Users\\hp\\Downloads\\Antigravity\\video with hyper frame\\capture\" -Recurse -File | Select-Object FullName)",
+        "read_file(C:/Users/hp/.agents/skills/hyperframes/references/look.md)",
+        "read_file(C:/Users/hp/.agents/skills/hyperframes/references/review.md)",
+        "command($proj = \"c:\\Users\\hp\\Downloads\\Antigravity\\video with hyper frame\"\nNew-Item -ItemType Directory -Force -Path \"$proj\\assets\\fonts\", \"$proj\\boards\\stills\" | Out-Null\nCopy-Item \"$proj\\capture\\assets\\fonts\\*.woff2\" \"$proj\\assets\\fonts\\\" -Force\n$html = Get-Content \"$proj\\capture\\extracted\\page.html\" -Raw\n[regex]::Matches($html, '@font-face\\s*\\{[^}]+\\}') | ForEach-Object { $_.Value })",
+        "command($fontsDir = \"c:\\Users\\hp\\Downloads\\Antigravity\\video with hyper frame\\assets\\fonts\"\n$urls = @(\n  \"https://fonts.gstatic.com/s/hindsiliguri/v14/ijwOs5juQtsyLLR5jN4cxBEoREP-0vQVKwOs1tqhwg.woff2\",\n  \"https://fonts.gstatic.com/s/hindsiliguri/v14/ijwOs5juQtsyLLR5jN4cxBEoREP-0ugVKwOs1tqhwg.woff2\",\n  \"https://fonts.gstatic.com/s/hindsiliguri/v14/ijwOs5juQtsyLLR5jN4cxBEoREP-0uYVKwOs1to.woff2\",\n  \"https://fonts.gstatic.com/s/hindsiliguri/v14/ijwOs5juQtsyLLR5jN4cxBEoRCf_0vQVKwOs1tqhwg.woff2\",\n  \"https://fonts.gstatic.com/s/hindsiliguri/v14/ijwOs5juQtsyLLR5jN4cxBEoRCf_0ugVKwOs1tqhwg.woff2\",\n  \"https://fonts.gstatic.com/s/hindsiliguri/v14/ijwOs5juQtsyLLR5jN4cxBEoRCf_0uYVKwOs1to.woff2\"\n)\nforeach ($u in $urls) {\n  $name = Split-Path $u -Leaf\n  Invoke-WebRequest -Uri $u -OutFile (Join-Path $fontsDir $name) -TimeoutSec 20\n}\nCopy-Item \"c:\\Users\\hp\\Downloads\\Antigravity\\video with hyper frame\\index.html\" \"c:\\Users\\hp\\Downloads\\Antigravity\\video with hyper frame\\boards\\.film.html\" -Force\nGet-ChildItem $fontsDir | Select-Object Name, Length)",
+        "command(cd \"c:\\Users\\hp\\Downloads\\Antigravity\\video with hyper frame\"; npx --yes hyperframes@latest snapshot --at 2.5,9.5,17,25,33.5,41.5,49,57 --no-end -o boards/stills 2\u003e\u00261)",
+        "command($proj = \"c:\\Users\\hp\\Downloads\\Antigravity\\video with hyper frame\"\nCopy-Item \"$proj\\index.html\" \"$proj\\boards\\.posed.html\" -Force\nCopy-Item \"$proj\\boards\\.film.html\" \"$proj\\index.html\" -Force\ncd $proj\nnpx --yes hyperframes@latest preview --foreground --json)",
+        "read_file(C:/Users/hp/.agents/skills/hyperframes/references/motion.md)",
+        "read_file(C:/Users/hp/.agents/skills/hyperframes/references/sound.md)",
+        "command($proj = \"c:\\Users\\hp\\Downloads\\Antigravity\\video with hyper frame\"\n$sfxDst = \"$proj\\assets\\audio\\sfx\"\nNew-Item -ItemType Directory -Force -Path \"$proj\\assets\\audio\", $sfxDst | Out-Null\n$sfxSrc = \"C:\\Users\\hp\\AppData\\Local\\npm-cache\\_npx\\02d214faf077640a\\node_modules\\hyperframes\\dist\\skills\\media-use\\audio\\assets\\sfx\"\n$needed = @(\"whoosh-short.mp3\",\"whoosh.mp3\",\"pop.mp3\",\"notification.mp3\",\"typing.mp3\",\"click.mp3\",\"impact-bass-1.mp3\",\"sparkle.mp3\",\"ping.mp3\",\"click-soft.mp3\")\nforeach ($f in $needed) { Copy-Item (Join-Path $sfxSrc $f) (Join-Path $sfxDst $f) -Force }\nInvoke-WebRequest -Uri \"https://archive.org/download/royalty-free-music/A%20Travel%20Hip%20Hop.mp3\" -OutFile \"$proj\\assets\\audio\\bgm-travel.mp3\" -TimeoutSec 30\nGet-ChildItem \"$proj\\assets\\audio\" -Recurse -File | Select-Object Name, Length)",
+        "command($env:PATH = \"C:\\Users\\hp\\AppData\\Local\\Programs\\HyperFrames\\resources\\app.asar.unpacked\\vendor\\ffmpeg\\win32-x64;$env:PATH\"\ncd \"c:\\Users\\hp\\Downloads\\Antigravity\\video with hyper frame\"\nnpx --yes hyperframes@latest check 2\u003e\u00261)",
+        "command($env:PATH = \"C:\\Users\\hp\\AppData\\Local\\Programs\\HyperFrames\\resources\\app.asar.unpacked\\vendor\\ffmpeg\\win32-x64;$env:PATH\"\ncd \"c:\\Users\\hp\\Downloads\\Antigravity\\video with hyper frame\"\nnpx --yes hyperframes@latest check 2\u003e\u00261; if ($LASTEXITCODE -eq 0) { npx --yes hyperframes@latest snapshot --review -o \"C:\\Users\\hp\\.gemini\\antigravity\\brain\\bcd7fc5f-7bce-41f5-bead-83d357e92ed8\\scratch\\review2\" 2\u003e\u00261 })",
+        "command($env:PATH = \"C:\\Users\\hp\\AppData\\Local\\Programs\\HyperFrames\\resources\\app.asar.unpacked\\vendor\\ffmpeg\\win32-x64;$env:PATH\"\ncd \"c:\\Users\\hp\\Downloads\\Antigravity\\video with hyper frame\"\nnpx --yes hyperframes@latest lint --verbose --json 2\u003e\u00261; Get-Content \"C:\\Users\\hp\\.gemini\\antigravity\\brain\\bcd7fc5f-7bce-41f5-bead-83d357e92ed8\\.system_generated\\tasks\\task-317.log\" -Tail 20 -ErrorAction SilentlyContinue)",
+        "command($env:PATH = \"C:\\Users\\hp\\AppData\\Local\\Programs\\HyperFrames\\resources\\app.asar.unpacked\\vendor\\ffmpeg\\win32-x64;$env:PATH\"\ncd \"c:\\Users\\hp\\Downloads\\Antigravity\\video with hyper frame\"\nnpx --yes hyperframes@latest preview --foreground --json)",
+        "command(Get-Command agy -ErrorAction SilentlyContinue; Get-ChildItem \"$env:USERPROFILE\\.local\\bin\", \"$env:LOCALAPPDATA\\Programs\\Antigravity*\" -ErrorAction SilentlyContinue | Select-Object FullName)",
+        "command(try { $r = Invoke-WebRequest \"https://antigravity.google/cli/install.ps1\" -UseBasicParsing -TimeoutSec 15; $r.StatusCode; $r.Content.Substring(0, [Math]::Min(1500, $r.Content.Length)) } catch { $_.Exception.Message })",
+        "command(Invoke-WebRequest \"https://antigravity.google/cli/install.ps1\" -UseBasicParsing -TimeoutSec 15 -OutFile \"C:\\Users\\hp\\.gemini\\antigravity\\brain\\bcd7fc5f-7bce-41f5-bead-83d357e92ed8\\scratch\\install-agy.ps1\"; Get-Item \"C:\\Users\\hp\\.gemini\\antigravity\\brain\\bcd7fc5f-7bce-41f5-bead-83d357e92ed8\\scratch\\install-agy.ps1\" | Select-Object Length)",
+        "command(Test-Path \"$env:LOCALAPPDATA\\agy\\bin\\agy.exe\"\nTest-Path \"$env:LOCALAPPDATA\\antigravity\\staging\\agy.exe\"\n$m = Invoke-RestMethod -Uri \"https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/windows_amd64.json\" -TimeoutSec 15\n$m | ConvertTo-Json)",
+        "command($ProgressPreference = 'SilentlyContinue'\n$targetDir = Join-Path $env:LOCALAPPDATA \"agy\\bin\"\nNew-Item -ItemType Directory -Force -Path $targetDir | Out-Null\n$binPath = Join-Path $targetDir \"agy.exe\"\n$url = \"https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.27-6126849739325440/windows-x64/cli_windows_x64.exe\"\n$expected = \"de9b1eb9e7d32996152a3432ad3a6eadce4ca29ee60356e002a6d16849ffc15976bc8b3455d2289b2b661ec31c35e7ad7efb8cd58ecd495df73499493cdd0b39\"\nWrite-Output \"Downloading agy.exe...\"\nInvoke-WebRequest -Uri $url -OutFile $binPath -UseBasicParsing -TimeoutSec 60\n$actual = (Get-FileHash $binPath -Algorithm SHA512).Hash.ToLower()\nWrite-Output \"SHA512 match: $($actual -eq $expected)\"\nif ($actual -ne $expected) { Remove-Item $binPath -Force; throw \"Checksum mismatch\" }\nUnblock-File -Path $binPath -ErrorAction SilentlyContinue\n\u0026 $binPath --version\n\u0026 $binPath install --help 2\u003e\u00261)",
+        "command(Get-Item \"$env:LOCALAPPDATA\\agy\\bin\\agy.exe\" -ErrorAction SilentlyContinue | Select-Object Name, Length, LastWriteTime)"
+      ]
+    },
+    "nonWorkspaceFileAccessPolicy": "AGENT_SETTING_POLICY_ALLOW",
+    "permissionGrantsV2Migrated": true,
+    "permissionPreset": "AGENT_PERMISSION_PRESET_TURBO",
+    "remoteControlHostname": "desktop-gritton-noble-sky",
+    "sandboxEnabledAtV2Migration": false,
+    "useAiCredits": false,
+    "verboseConversationSteps": false
+  }
+}

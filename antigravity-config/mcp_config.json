@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "shared-brain": {
+      "command": "python",
+      "args": [
+        "F:\\pc\\shared-brain\\shared_brain_mcp.py"
+      ]
+    }
+  }
+}

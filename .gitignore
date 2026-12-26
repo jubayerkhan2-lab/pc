@@ -1,0 +1,19 @@
+# Nested separate repo
+shared-brain/
+
+# Setup state & local logs
+.setup-state.json
+sync-github.log
+*.log
+
+# Secrets & environment files
+.env
+.env.*
+!.env.example
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.venv/

@@ -225,8 +225,9 @@ foreach ($t in $Targets) {
         }
     }
 
-    # Commit & push changes
+    # 1. Commit local changes first (if any)
     $status = git -C $dir status --porcelain
+    $committedMsg = $null
     if ($status) {
         $msg = Build-CommitMessage $status
         if ($DryRun) {
@@ -234,22 +235,64 @@ foreach ($t in $Targets) {
         } else {
             git -C $dir add -A
             git -C $dir commit -m $msg | Out-Null
-            $branch = (git -C $dir branch --show-current).Trim()
-            if (-not $branch) { $branch = "main" }
+            $committedMsg = $msg
+        }
+    }
+
+    # 2. Two-way sync: pull remote changes from GitHub (rebase), then push
+    if (-not $DryRun) {
+        $branch = (git -C $dir branch --show-current).Trim()
+        if (-not $branch) { $branch = "main" }
+
+        $pullOut = git -C $dir pull --rebase --autostash origin $branch 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            Write-Log "[$name] WARNING: pull --rebase conflict/issue; aborting rebase to keep local safe."
+            git -C $dir rebase --abort 2>$null | Out-Null
+            continue
+        }
+
+        $ahead = (git -C $dir rev-list --count "origin/$branch..$branch" 2>$null)
+        if ($committedMsg -or ($ahead -and [int]$ahead -gt 0)) {
             $pushOut = git -C $dir push -u origin $branch 2>&1
-            if ($LASTEXITCODE -ne 0 -and ($pushOut -join "`n") -match 'Repository not found') {
-                Write-Log "[$name] Remote repo missing on GitHub; creating it now..."
-                New-GitHubRepo $ghUser $name $t.Private $dir | Out-Null
-                $pushOut = git -C $dir push -u origin $branch 2>&1
-            }
             if ($LASTEXITCODE -eq 0) {
-                Write-Log "[$name] Pushed: $msg"
+                $note = if ($committedMsg) { $committedMsg } else { "pushed $ahead local commit(s)" }
+                Write-Log "[$name] Synced (pull+push): $note"
             } else {
                 Write-Log "[$name] ERROR pushing to $remote"
             }
+        } else {
+            Write-Log "[$name] In sync with GitHub."
         }
-    } else {
-        Write-Log "[$name] Up to date."
+    }
+}
+
+# Clone any new repos created on GitHub that are not yet on F:\
+$apiToken = if ($gitToken) { $gitToken } else { Get-GitToken }
+if ($apiToken -and -not $DryRun) {
+    try {
+        $headers = @{
+            "Authorization" = "Bearer $apiToken"
+            "Accept"        = "application/vnd.github+json"
+            "User-Agent"    = "FDrive-Sync"
+        }
+        $remoteRepos = Invoke-RestMethod -Uri "https://api.github.com/user/repos?per_page=100&affiliation=owner" -Headers $headers
+        $knownNames = @($Targets | ForEach-Object { $_.Name })
+        foreach ($rr in $remoteRepos) {
+            if ($knownNames -notcontains $rr.name) {
+                $dest = Join-Path $RootDir "Projects\$($rr.name)"
+                if (-not (Test-Path $dest)) {
+                    Write-Log "Found new GitHub repo '$($rr.name)' -> cloning into $dest"
+                    git clone $rr.clone_url $dest 2>&1 | Out-Null
+                    if ($Manifest) {
+                        $entry = [PSCustomObject]@{ name = $rr.name; url = $rr.clone_url; path = "Projects/$($rr.name)" }
+                        $Manifest.project_repos = @($Manifest.project_repos) + $entry
+                        $manifestDirty = $true
+                    }
+                }
+            }
+        }
+    } catch {
+        Write-Log "WARNING: Could not check GitHub for new remote repos: $_"
     }
 }
 

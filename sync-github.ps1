@@ -236,7 +236,12 @@ foreach ($t in $Targets) {
             git -C $dir commit -m $msg | Out-Null
             $branch = (git -C $dir branch --show-current).Trim()
             if (-not $branch) { $branch = "main" }
-            git -C $dir push -u origin $branch 2>&1 | Out-Null
+            $pushOut = git -C $dir push -u origin $branch 2>&1
+            if ($LASTEXITCODE -ne 0 -and ($pushOut -join "`n") -match 'Repository not found') {
+                Write-Log "[$name] Remote repo missing on GitHub; creating it now..."
+                New-GitHubRepo $ghUser $name $t.Private $dir | Out-Null
+                $pushOut = git -C $dir push -u origin $branch 2>&1
+            }
             if ($LASTEXITCODE -eq 0) {
                 Write-Log "[$name] Pushed: $msg"
             } else {

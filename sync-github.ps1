@@ -213,6 +213,17 @@ foreach ($t in $Targets) {
         $remote = New-GitHubRepo $ghUser $name $t.Private $dir
         if ($remote) {
             Write-Log "Created GitHub repo: $remote"
+            # Tag topic & link to GitHub Project (pc / docker / workspace)
+            $projTitle = if ($t.Group -eq "docker_repos") { "docker" } elseif ($t.Group -eq "project_repos") { "workspace" } else { "pc" }
+            if ($ghOk) {
+                & $ghExe repo edit "$ghUser/$name" --add-topic $projTitle 2>&1 | Out-Null
+                $projList = (& $ghExe project list --owner $ghUser --format json 2>$null | ConvertFrom-Json).projects
+                $targetProj = $projList | Where-Object { $_.title -eq $projTitle } | Select-Object -First 1
+                if ($targetProj) {
+                    & $ghExe project link $targetProj.number --owner $ghUser --repo "$ghUser/$name" 2>&1 | Out-Null
+                    Write-Log "  Linked $name -> GitHub Project '$projTitle' (#$($targetProj.number))"
+                }
+            }
             # Add to repos.json if under docker/ or Projects/
             if ($Manifest -and ($t.Group -in @("docker_repos", "project_repos"))) {
                 $existing = $Manifest.($t.Group) | Where-Object { $_.name -eq $name }

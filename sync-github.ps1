@@ -221,6 +221,7 @@ foreach ($t in $Targets) {
                 $targetProj = $projList | Where-Object { $_.title -eq $projTitle } | Select-Object -First 1
                 if ($targetProj) {
                     & $ghExe project link $targetProj.number --owner $ghUser --repo "$ghUser/$name" 2>&1 | Out-Null
+                    & $ghExe project item-create $targetProj.number --owner $ghUser --title "$name" --body "Repo: $remote" 2>&1 | Out-Null
                     Write-Log "  Linked $name -> GitHub Project '$projTitle' (#$($targetProj.number))"
                 }
             }

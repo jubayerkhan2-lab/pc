@@ -1,84 +1,89 @@
-{
-  "github_user": "jubayerkhan2-lab",
-  "layout": {
-    "pc": "pc",
-    "docker": "docker",
-    "projects": "Projects"
-  },
-  "pc_repos": [
-    {
-      "name": "shared-brain",
-      "url": "https://github.com/jubayerkhan2-lab/shared-brain.git",
-      "path": "pc/shared-brain",
-      "private": true,
-      "description": "Antigravity & Codvian shared memory, skills, and MCP server"
-    }
-  ],
-  "docker_repos": [
-    {
-      "name": "ai-router",
-      "url": "https://github.com/jubayerkhan2-lab/ai-router.git",
-      "path": "docker/ai-router",
-      "private": true,
-      "description": "Local AI Router (Gemini, Groq, OpenRouter, Ollama)"
-    },
-    {
-      "name": "hermes-telegram-stack",
-      "url": "https://github.com/jubayerkhan2-lab/hermes-telegram-stack.git",
-      "path": "docker/hermes-telegram-stack",
-      "private": true,
-      "description": "Hermes (DeepSeek), Telegram Model Bot, and Open WebUI"
-    },
-    {
-      "name": "n8n-telegram-with-gemini",
-      "url": "https://github.com/jubayerkhan2-lab/n8n-telegram-with-gemini.git",
-      "path": "docker/n8n-telegram-with-gemini",
-      "private": true,
-      "description": "n8n, Postgres, Telegram Poller, and SearXNG"
-    }
-  ],
-  "project_repos": [
-    {
-      "name": "ON-THE-WAY",
-      "url": "https://github.com/jubayerkhan2-lab/ON-THE-WAY.git",
-      "path": "Projects/ON-THE-WAY"
-    },
-    {
-      "name": "ajker-natok-app",
-      "url": "https://github.com/jubayerkhan2-lab/ajker-natok-app.git",
-      "path": "Projects/ajker-natok-app"
-    },
-    {
-      "name": "on-the-way-fireworks",
-      "url": "https://github.com/jubayerkhan2-lab/on-the-way-fireworks.git",
-      "path": "Projects/on-the-way-fireworks"
-    },
-    {
-      "name": "on-the-way-marketing",
-      "url": "https://github.com/jubayerkhan2-lab/on-the-way-marketing.git",
-      "path": "Projects/on-the-way-marketing"
-    },
-    {
-      "name": "playground",
-      "url": "https://github.com/jubayerkhan2-lab/playground.git",
-      "path": "Projects/playground"
-    },
-    {
-      "name": "video-with-hyper-frame",
-      "url": "https://github.com/jubayerkhan2-lab/video-with-hyper-frame.git",
-      "path": "Projects/video-with-hyper-frame"
-    },
-    {
-      "name": "hyperframes",
-      "url": "https://github.com/heygen-com/hyperframes.git",
-      "path": "Projects/hyperframes",
-      "external": true
-    }
-  ],
-  "extensions": [
-    "codvian.codvian-vscode",
-    "ms-python.python",
-    "ms-vscode.powershell",
-    "ritwickdey.liveserver"
-  ]
+﻿{
+    "github_user":  "jubayerkhan2-lab",
+    "layout":  {
+                   "pc":  "pc",
+                   "docker":  "docker",
+                   "projects":  "Projects"
+               },
+    "pc_repos":  [
+                     {
+                         "name":  "shared-brain",
+                         "url":  "https://github.com/jubayerkhan2-lab/shared-brain.git",
+                         "path":  "pc/shared-brain",
+                         "private":  true,
+                         "description":  "Antigravity \u0026 Codvian shared memory, skills, and MCP server"
+                     }
+                 ],
+    "docker_repos":  [
+                         {
+                             "name":  "ai-router",
+                             "url":  "https://github.com/jubayerkhan2-lab/ai-router.git",
+                             "path":  "docker/ai-router",
+                             "private":  true,
+                             "description":  "Local AI Router (Gemini, Groq, OpenRouter, Ollama)"
+                         },
+                         {
+                             "name":  "hermes-telegram-stack",
+                             "url":  "https://github.com/jubayerkhan2-lab/hermes-telegram-stack.git",
+                             "path":  "docker/hermes-telegram-stack",
+                             "private":  true,
+                             "description":  "Hermes (DeepSeek), Telegram Model Bot, and Open WebUI"
+                         },
+                         {
+                             "name":  "n8n-telegram-with-gemini",
+                             "url":  "https://github.com/jubayerkhan2-lab/n8n-telegram-with-gemini.git",
+                             "path":  "docker/n8n-telegram-with-gemini",
+                             "private":  true,
+                             "description":  "n8n, Postgres, Telegram Poller, and SearXNG"
+                         }
+                     ],
+    "project_repos":  [
+                          {
+                              "name":  "ON-THE-WAY",
+                              "url":  "https://github.com/jubayerkhan2-lab/ON-THE-WAY.git",
+                              "path":  "Projects/ON-THE-WAY"
+                          },
+                          {
+                              "name":  "ajker-natok-app",
+                              "url":  "https://github.com/jubayerkhan2-lab/ajker-natok-app.git",
+                              "path":  "Projects/ajker-natok-app"
+                          },
+                          {
+                              "name":  "on-the-way-fireworks",
+                              "url":  "https://github.com/jubayerkhan2-lab/on-the-way-fireworks.git",
+                              "path":  "Projects/on-the-way-fireworks"
+                          },
+                          {
+                              "name":  "on-the-way-marketing",
+                              "url":  "https://github.com/jubayerkhan2-lab/on-the-way-marketing.git",
+                              "path":  "Projects/on-the-way-marketing"
+                          },
+                          {
+                              "name":  "playground",
+                              "url":  "https://github.com/jubayerkhan2-lab/playground.git",
+                              "path":  "Projects/playground"
+                          },
+                          {
+                              "name":  "video-with-hyper-frame",
+                              "url":  "https://github.com/jubayerkhan2-lab/video-with-hyper-frame.git",
+                              "path":  "Projects/video-with-hyper-frame"
+                          },
+                          {
+                              "name":  "hyperframes",
+                              "url":  "https://github.com/heygen-com/hyperframes.git",
+                              "path":  "Projects/hyperframes",
+                              "external":  true
+                          },
+                          {
+                              "name":  "ajker-natok",
+                              "url":  "https://github.com/jubayerkhan2-lab/ajker-natok.git",
+                              "path":  "Projects/ajker-natok"
+                          }
+                      ],
+    "extensions":  [
+                       "codvian.codvian-vscode",
+                       "ms-python.python",
+                       "ms-vscode.powershell",
+                       "ritwickdey.liveserver"
+                   ]
 }

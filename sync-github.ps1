@@ -256,15 +256,18 @@ foreach ($t in $Targets) {
         $branch = (git -C $dir branch --show-current).Trim()
         if (-not $branch) { $branch = "main" }
 
-        $pullOut = git -C $dir pull --rebase --autostash origin $branch 2>&1
-        if ($LASTEXITCODE -ne 0) {
-            Write-Log "[$name] WARNING: pull --rebase conflict/issue; aborting rebase to keep local safe."
-            git -C $dir rebase --abort 2>$null | Out-Null
-            continue
+        $hasRemoteBranch = git -C $dir ls-remote --heads origin $branch 2>$null
+        if ($hasRemoteBranch) {
+            $pullOut = git -C $dir pull --rebase --autostash origin $branch 2>&1
+            if ($LASTEXITCODE -ne 0) {
+                Write-Log "[$name] WARNING: pull --rebase conflict/issue; aborting rebase to keep local safe."
+                git -C $dir rebase --abort 2>$null | Out-Null
+                continue
+            }
         }
 
         $ahead = (git -C $dir rev-list --count "origin/$branch..$branch" 2>$null)
-        if ($committedMsg -or ($ahead -and [int]$ahead -gt 0)) {
+        if ($committedMsg -or -not $hasRemoteBranch -or ($ahead -and [int]$ahead -gt 0)) {
             $pushOut = git -C $dir push -u origin $branch 2>&1
             if ($LASTEXITCODE -eq 0) {
                 $note = if ($committedMsg) { $committedMsg } else { "pushed $ahead local commit(s)" }

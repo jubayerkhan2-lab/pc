@@ -26,15 +26,23 @@ Use `C:\Users\hp\.gemini\config\skills\ai-router-helper\ask_router.py` to query 
   python "C:\Users\hp\.gemini\config\skills\ai-router-helper\ask_router.py" --mark-last RIGHT
   ```
 
+## Routing Modes (`--mode`)
+`ask_router.py` runs a fallback loop based on `--mode`:
+- `--mode fast` *(default)*: Fastest responses first (`openai/gpt-oss-20b` → `qwen/qwen3.8-27b` → `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `auto-cloud`).
+- `--mode cheap`: Lowest-cost / free models first (`auto/coding:free` → `auto/chat:free` → `google/gemma-4-26b-a4b-it:free` → `liquid/lfm-3-1.7b:free` → `openai/gpt-oss-20b` → `gemini-3.1-flash-lite` → `auto-free`).
+- `--mode quality`: Most powerful models first (`gemini-3.1-pro-preview` → `gemini-pro-latest` → `nvidia/nemotron-3-ultra-550b-a55b:free` → `openai/gpt-oss-120b` → `gemini-4-hydrogen` → `gemini-3.5-flash` → `auto-cloud`).
+
 ## Usage
 ```powershell
 python "C:\Users\hp\.gemini\config\skills\ai-router-helper\ask_router.py" `
+  --mode fast `
   --prompt "List bugs or missing validation with exact L<line> numbers." `
   --file "F:\Projects\my-app\route.ts"
 ```
 
 Options:
-- `--model` / `-m`: Override model (default `auto-cloud`).
+- `--mode`: `fast` (default), `cheap`, or `quality`.
+- `--model` / `-m`: Override with a specific model ID (skips mode loop).
 - `--file` / `-f`: Repeatable; attaches file contents with `L1:` line numbers.
 - `--max-lines`: Max lines per file (default `800`).
-- `--timeout`: HTTP timeout in seconds (default `90`).
+- `--timeout`: HTTP timeout per attempt in seconds (default `90`).

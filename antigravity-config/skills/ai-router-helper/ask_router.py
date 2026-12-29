@@ -11,12 +11,133 @@ import urllib.request
 from datetime import datetime
 
 DEFAULT_URL = os.environ.get("AI_ROUTER_URL", "http://localhost:4100/v1/chat/completions")
-DEFAULT_MODEL = os.environ.get("AI_ROUTER_MODEL", "auto-cloud")
+DEFAULT_MODEL = os.environ.get("AI_ROUTER_MODEL", "")
+DEFAULT_MODE = os.environ.get("AI_ROUTER_MODE", "fast")
 DEFAULT_API_KEY = os.environ.get("AI_ROUTER_API_KEY", "local-router")
 DEFAULT_TIMEOUT = 90
 DEFAULT_LOG_MD = os.environ.get("AI_ROUTER_LOG_MD", r"F:\docker\ai-router-helper\router_log.md")
 DEFAULT_LOG_JSONL = os.environ.get("AI_ROUTER_LOG_JSONL", r"F:\docker\ai-router-helper\router_history.jsonl")
 DEFAULT_CONFIG_JSON = os.environ.get("AI_ROUTER_CONFIG", r"F:\docker\ai-router-helper\router_config.json")
+
+MODE_MODELS: dict[str, list[str]] = {
+    "fast": [
+        "openai/gpt-oss-20b",
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-120b",
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
+        "gemini-flash-lite-latest",
+        "gemini-3.1-flash-lite-preview",
+        "gemini-3-flash-preview",
+        "gemini-3.5-flash",
+        "gemini-3.6-flash",
+        "gemini-3.7-flash",
+        "gemini-3.8-flash",
+        "gemini-flash-latest",
+        "auto/chat:free",
+        "auto/coding:free",
+        "google/gemma-4-26b-a4b-it:free",
+        "google/gemma-4-31b-it:free",
+        "liquid/lfm-3-1.7b:free",
+        "z-ai/glm-5.3:free",
+        "nvidia/nemotron-3.5-lightning:free",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "prime-intellect/intellect-4:free",
+        "scaledown/toolcall:free",
+        "recursive/flint-v1.1:free",
+        "particle-ai/particle-1:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "auto/reasoning:free",
+        "openrouter/free",
+        "gemini-4-hydrogen",
+        "gemini-4-helium",
+        "gemini-3.1-pro-preview",
+        "gemini-3.1-pro-preview-customtools",
+        "gemini-pro-latest",
+        "llama3.2:1b",
+        "auto-cloud",
+        "auto-free",
+    ],
+    "cheap": [
+        "auto/coding:free",
+        "auto/chat:free",
+        "auto/reasoning:free",
+        "llama3.2:1b",
+        "liquid/lfm-3-1.7b:free",
+        "google/gemma-4-26b-a4b-it:free",
+        "google/gemma-4-31b-it:free",
+        "openai/gpt-oss-20b",
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-120b",
+        "z-ai/glm-5.3:free",
+        "nvidia/nemotron-3.5-lightning:free",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "prime-intellect/intellect-4:free",
+        "scaledown/toolcall:free",
+        "recursive/flint-v1.1:free",
+        "particle-ai/particle-1:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "openrouter/free",
+        "gemini-3.1-flash-lite",
+        "gemini-3.5-flash-lite",
+        "gemini-flash-lite-latest",
+        "gemini-3.1-flash-lite-preview",
+        "gemini-3-flash-preview",
+        "gemini-flash-latest",
+        "gemini-4-hydrogen",
+        "gemini-4-helium",
+        "gemini-3.6-flash",
+        "gemini-3.7-flash",
+        "gemini-3.8-flash",
+        "gemini-3.5-flash",
+        "gemini-3.1-pro-preview",
+        "gemini-3.1-pro-preview-customtools",
+        "gemini-pro-latest",
+        "auto-free",
+        "auto-cloud",
+    ],
+    "quality": [
+        "gemini-3.1-pro-preview",
+        "gemini-3.1-pro-preview-customtools",
+        "gemini-pro-latest",
+        "gemini-4-hydrogen",
+        "gemini-4-helium",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "openai/gpt-oss-120b",
+        "z-ai/glm-5.3:free",
+        "gemini-3.5-flash",
+        "gemini-3.6-flash",
+        "gemini-3.7-flash",
+        "gemini-3.8-flash",
+        "gemini-3-flash-preview",
+        "gemini-flash-latest",
+        "auto/reasoning:free",
+        "auto/coding:free",
+        "qwen/qwen3.8-27b",
+        "google/gemma-4-31b-it:free",
+        "google/gemma-4-26b-a4b-it:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "nvidia/nemotron-3.5-lightning:free",
+        "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "prime-intellect/intellect-4:free",
+        "scaledown/toolcall:free",
+        "recursive/flint-v1.1:free",
+        "particle-ai/particle-1:free",
+        "openai/gpt-oss-20b",
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
+        "gemini-flash-lite-latest",
+        "gemini-3.1-flash-lite-preview",
+        "auto/chat:free",
+        "openrouter/free",
+        "liquid/lfm-3-1.7b:free",
+        "llama3.2:1b",
+        "auto-cloud",
+        "auto-free",
+    ],
+}
 
 LOG_HEADER = (
     "# AI Router Live Log\n\n"
@@ -34,6 +155,23 @@ def load_router_config(config_path: str) -> dict:
         return data if isinstance(data, dict) else {}
     except Exception:
         return {}
+
+
+def resolve_candidates(mode: str | None, explicit_model: str | None, cfg: dict) -> list[str]:
+    if explicit_model:
+        return [explicit_model]
+    chosen_mode = (mode or str(cfg.get("mode") or DEFAULT_MODE)).strip().lower()
+    base = list(MODE_MODELS[chosen_mode]) if chosen_mode in MODE_MODELS else []
+    if not base:
+        cfg_model = str(cfg.get("model") or DEFAULT_MODEL).strip()
+        return [cfg_model] if cfg_model else list(MODE_MODELS["fast"])
+    avail = cfg.get("available_models")
+    if isinstance(avail, list) and avail:
+        avail_set = set(str(x) for x in avail)
+        ordered = [m for m in base if m in avail_set]
+        extras = [str(m) for m in avail if str(m) not in ordered]
+        return ordered + extras
+    return base
 
 
 def read_numbered_file(path: str, max_lines: int) -> str:
@@ -134,22 +272,55 @@ def mark_last_verdict(log_jsonl_path: str, verdict: str) -> bool:
     return True
 
 
+def _post_completion(url: str, model: str, user_content: str, timeout: int) -> dict:
+    payload = {
+        "model": model,
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "You are a concise code-auditor assistant. Cite exact file paths and L<number> "
+                    "line numbers from the provided files. Do not invent unprinted code or lines."
+                ),
+            },
+            {"role": "user", "content": user_content},
+        ],
+        "temperature": 0.2,
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {DEFAULT_API_KEY}",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
     cfg = load_router_config(DEFAULT_CONFIG_JSON)
-    cfg_model = str(cfg.get("model") or DEFAULT_MODEL)
     cfg_url = str(cfg.get("url") or DEFAULT_URL)
     cfg_timeout = int(cfg.get("timeout") or DEFAULT_TIMEOUT)
 
     parser = argparse.ArgumentParser(description="Query local ai-router to offload heavy reading/audits.")
     parser.add_argument("--prompt", "-p", help="Task or question for ai-router")
     parser.add_argument("--file", "-f", action="append", default=[], help="File path(s) to include with line numbers")
-    parser.add_argument("--model", "-m", default=cfg_model, help=f"Model ID (default: {cfg_model})")
+    parser.add_argument(
+        "--mode",
+        choices=["fast", "cheap", "quality"],
+        default=None,
+        help="Routing mode loop: fast, cheap, or quality (default: fast)",
+    )
+    parser.add_argument("--model", "-m", default=None, help="Override with a specific model ID")
     parser.add_argument("--url", default=cfg_url, help=f"Endpoint URL (default: {cfg_url})")
     parser.add_argument("--max-lines", type=int, default=800, help="Max lines per file (default: 800)")
-    parser.add_argument("--timeout", type=int, default=cfg_timeout, help=f"HTTP timeout in seconds (default: {cfg_timeout})")
+    parser.add_argument("--timeout", type=int, default=cfg_timeout, help=f"HTTP timeout per attempt in seconds (default: {cfg_timeout})")
     parser.add_argument("--log-md", default=DEFAULT_LOG_MD, help="Markdown live log path")
     parser.add_argument("--log-jsonl", default=DEFAULT_LOG_JSONL, help="JSONL history log path")
     parser.add_argument("--no-log", action="store_true", help="Disable writing logs")
@@ -178,62 +349,52 @@ def main() -> int:
     if file_blocks:
         user_content += "\n\n" + "\n".join(file_blocks)
 
-    payload = {
-        "model": args.model,
-        "messages": [
-            {
-                "role": "system",
-                "content": (
-                    "You are a concise code-auditor assistant. Cite exact file paths and L<number> "
-                    "line numbers from the provided files. Do not invent unprinted code or lines."
-                ),
-            },
-            {"role": "user", "content": user_content},
-        ],
-        "temperature": 0.2,
-    }
-
-    req = urllib.request.Request(
-        args.url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {DEFAULT_API_KEY}",
-        },
-        method="POST",
-    )
+    candidates = resolve_candidates(args.mode, args.model, cfg)
+    chosen_mode = (args.mode or str(cfg.get("mode") or DEFAULT_MODE)).strip().lower()
+    if not args.model and chosen_mode in ("fast", "cheap", "quality"):
+        candidates = [f"auto-{chosen_mode}"] + [c for c in candidates if c != f"auto-{chosen_mode}"]
+    mode_label = f"mode:{chosen_mode}" if not args.model else args.model
 
     started = time.monotonic()
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     status = "OK"
     output_text = ""
-    resolved_model = args.model
+    resolved_model = candidates[-1]
     prompt_tokens = None
     completion_tokens = None
     total_tokens = None
-    exit_code = 0
+    exit_code = 1
+    errors: list[str] = []
 
-    try:
-        with urllib.request.urlopen(req, timeout=args.timeout) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        output_text = data["choices"][0]["message"]["content"].strip()
-        resolved_model = str(data.get("model") or args.model)
-        usage = data.get("usage") if isinstance(data.get("usage"), dict) else {}
-        if isinstance(usage.get("prompt_tokens"), int):
-            prompt_tokens = usage["prompt_tokens"]
-        if isinstance(usage.get("completion_tokens"), int):
-            completion_tokens = usage["completion_tokens"]
-        if isinstance(usage.get("total_tokens"), int):
-            total_tokens = usage["total_tokens"]
-    except urllib.error.HTTPError as e:
-        body = e.read().decode("utf-8", errors="replace")
-        status = f"HTTP_{e.code}"
-        output_text = f"[ai-router-helper] HTTP {e.code}: {body[:500]}"
-        exit_code = 1
-    except Exception as e:
-        status = "ERROR"
-        output_text = f"[ai-router-helper] Request failed: {e}"
-        exit_code = 1
+    for candidate in candidates:
+        try:
+            data = _post_completion(args.url, candidate, user_content, args.timeout)
+            content = str(data["choices"][0]["message"]["content"] or "").strip()
+            if not content:
+                errors.append(f"{candidate}(empty)")
+                continue
+            output_text = content
+            resolved_model = str(data.get("model") or candidate)
+            usage = data.get("usage") if isinstance(data.get("usage"), dict) else {}
+            if isinstance(usage.get("prompt_tokens"), int):
+                prompt_tokens = usage["prompt_tokens"]
+            if isinstance(usage.get("completion_tokens"), int):
+                completion_tokens = usage["completion_tokens"]
+            if isinstance(usage.get("total_tokens"), int):
+                total_tokens = usage["total_tokens"]
+            status = "OK"
+            exit_code = 0
+            break
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", errors="replace")
+            status = f"HTTP_{e.code}"
+            errors.append(f"{candidate}(HTTP_{e.code}: {body[:120]})")
+        except Exception as e:
+            status = "ERROR"
+            errors.append(f"{candidate}({e})")
+
+    if exit_code != 0:
+        output_text = f"[ai-router-helper] All candidates failed ({mode_label}): " + " | ".join(errors)
 
     duration_s = time.monotonic() - started
 
@@ -243,7 +404,7 @@ def main() -> int:
                 args.log_md,
                 args.log_jsonl,
                 timestamp=timestamp,
-                model=args.model,
+                model=mode_label,
                 resolved_model=resolved_model,
                 url=args.url,
                 prompt=args.prompt,

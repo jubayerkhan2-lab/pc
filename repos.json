@@ -35,6 +35,16 @@
                              "path":  "docker/n8n-telegram-with-gemini",
                              "private":  true,
                              "description":  "n8n, Postgres, Telegram Poller, and SearXNG"
+                         },
+                         {
+                             "name":  "AI router helf for antygravity",
+                             "url":  "https://github.com/jubayerkhan2-lab/AI-router-helf-for-antygravity.git",
+                             "path":  "docker/AI router helf for antygravity"
+                         },
+                         {
+                             "name":  "ai-router-helper",
+                             "url":  "https://github.com/jubayerkhan2-lab/ai-router-helper.git",
+                             "path":  "docker/ai-router-helper"
                          }
                      ],
     "project_repos":  [
@@ -78,6 +88,11 @@
                               "name":  "ajker-natok",
                               "url":  "https://github.com/jubayerkhan2-lab/ajker-natok.git",
                               "path":  "Projects/ajker-natok"
+                          },
+                          {
+                              "name":  "AI-router-helf-for-antygravity",
+                              "url":  "https://github.com/jubayerkhan2-lab/AI-router-helf-for-antygravity.git",
+                              "path":  "Projects/AI-router-helf-for-antygravity"
                           }
                       ],
     "extensions":  [

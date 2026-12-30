@@ -18,6 +18,7 @@ DEFAULT_TIMEOUT = 90
 DEFAULT_LOG_MD = os.environ.get("AI_ROUTER_LOG_MD", r"F:\docker\ai-router-helper\router_log.md")
 DEFAULT_LOG_JSONL = os.environ.get("AI_ROUTER_LOG_JSONL", r"F:\docker\ai-router-helper\router_history.jsonl")
 DEFAULT_CONFIG_JSON = os.environ.get("AI_ROUTER_CONFIG", r"F:\docker\ai-router-helper\router_config.json")
+DEFAULT_PERF_JSON = os.environ.get("AI_ROUTER_PERF_JSON", r"F:\docker\ai-router-helper\model_performance.json")
 
 MODE_MODELS: dict[str, list[str]] = {
     "fast": [
@@ -203,6 +204,7 @@ def log_exchange(
     completion_tokens: int | None = None,
     total_tokens: int | None = None,
     verdict: str = "unverified",
+    task: str = "",
 ) -> None:
     actual_model = resolved_model or model
     model_display = f"{model} -> {actual_model}" if actual_model != model else model
@@ -251,13 +253,82 @@ def log_exchange(
             "completion_tokens": completion_tokens,
             "total_tokens": total_tokens,
             "verdict": verdict,
+            "task": task,
             "response": response_text,
         }
         with open(log_jsonl_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
-def mark_last_verdict(log_jsonl_path: str, verdict: str) -> bool:
+def _load_perf_data(perf_path: str) -> dict:
+    if not perf_path or not os.path.isfile(perf_path):
+        return {"days": {}}
+    try:
+        with open(perf_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict) and isinstance(data.get("days"), dict):
+            return data
+    except Exception:
+        pass
+    return {"days": {}}
+
+
+def _save_perf_data(perf_path: str, data: dict) -> None:
+    if not perf_path:
+        return
+    os.makedirs(os.path.dirname(perf_path), exist_ok=True)
+    with open(perf_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+
+
+def record_model_performance(
+    perf_path: str,
+    *,
+    day: str,
+    model_id: str,
+    ok: bool,
+    duration_s: float,
+    tokens: int,
+) -> None:
+    if not perf_path or not model_id:
+        return
+    data = _load_perf_data(perf_path)
+    day_bucket = data["days"].setdefault(day, {})
+    entry = day_bucket.setdefault(
+        model_id,
+        {"calls": 0, "ok": 0, "err": 0, "right": 0, "wrong": 0, "duration_s": 0.0, "tokens": 0},
+    )
+    entry["calls"] = int(entry.get("calls", 0)) + 1
+    if ok:
+        entry["ok"] = int(entry.get("ok", 0)) + 1
+    else:
+        entry["err"] = int(entry.get("err", 0)) + 1
+    entry["duration_s"] = round(float(entry.get("duration_s", 0.0)) + max(0.0, duration_s), 2)
+    entry["tokens"] = int(entry.get("tokens", 0)) + max(0, int(tokens))
+    _save_perf_data(perf_path, data)
+
+
+def update_perf_verdict(perf_path: str, day: str, model_id: str, old_verdict: str, new_verdict: str) -> None:
+    if not perf_path or not model_id or old_verdict == new_verdict:
+        return
+    data = _load_perf_data(perf_path)
+    day_bucket = data["days"].setdefault(day, {})
+    entry = day_bucket.setdefault(
+        model_id,
+        {"calls": 0, "ok": 0, "err": 0, "right": 0, "wrong": 0, "duration_s": 0.0, "tokens": 0},
+    )
+    if old_verdict == "RIGHT":
+        entry["right"] = max(0, int(entry.get("right", 0)) - 1)
+    elif old_verdict == "WRONG":
+        entry["wrong"] = max(0, int(entry.get("wrong", 0)) - 1)
+    if new_verdict == "RIGHT":
+        entry["right"] = int(entry.get("right", 0)) + 1
+    elif new_verdict == "WRONG":
+        entry["wrong"] = int(entry.get("wrong", 0)) + 1
+    _save_perf_data(perf_path, data)
+
+
+def mark_last_verdict(log_jsonl_path: str, verdict: str, perf_path: str = "") -> bool:
     if not log_jsonl_path or not os.path.isfile(log_jsonl_path):
         return False
     with open(log_jsonl_path, "r", encoding="utf-8", errors="replace") as f:
@@ -265,10 +336,15 @@ def mark_last_verdict(log_jsonl_path: str, verdict: str) -> bool:
     if not lines:
         return False
     last = json.loads(lines[-1])
+    old_verdict = str(last.get("verdict") or "unverified")
     last["verdict"] = verdict
     lines[-1] = json.dumps(last, ensure_ascii=False)
     with open(log_jsonl_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
+    if perf_path:
+        day = str(last.get("timestamp") or "")[:10] or datetime.now().strftime("%Y-%m-%d")
+        model_id = str(last.get("resolved_model") or last.get("model") or "")
+        update_perf_verdict(perf_path, day, model_id, old_verdict, verdict)
     return True
 
 
@@ -279,8 +355,9 @@ def _post_completion(url: str, model: str, user_content: str, timeout: int) -> d
             {
                 "role": "system",
                 "content": (
-                    "You are a concise code-auditor assistant. Cite exact file paths and L<number> "
-                    "line numbers from the provided files. Do not invent unprinted code or lines."
+                    "You are a concise code-auditor assistant. Reply in concise English. "
+                    "Cite exact file paths and L<number> line numbers from the provided files. "
+                    "Do not invent unprinted code or lines."
                 ),
             },
             {"role": "user", "content": user_content},
@@ -310,6 +387,7 @@ def main() -> int:
 
     parser = argparse.ArgumentParser(description="Query local ai-router to offload heavy reading/audits.")
     parser.add_argument("--prompt", "-p", help="Task or question for ai-router")
+    parser.add_argument("--task", "-t", default="", help="Short 2-4 word task label for the monitor")
     parser.add_argument("--file", "-f", action="append", default=[], help="File path(s) to include with line numbers")
     parser.add_argument(
         "--mode",
@@ -328,7 +406,7 @@ def main() -> int:
     args = parser.parse_args()
 
     if args.mark_last:
-        ok = mark_last_verdict(args.log_jsonl, args.mark_last)
+        ok = mark_last_verdict(args.log_jsonl, args.mark_last, DEFAULT_PERF_JSON)
         if not ok:
             print("[ai-router-helper] No log entry found to mark.", file=sys.stderr)
             return 1
@@ -398,6 +476,8 @@ def main() -> int:
 
     duration_s = time.monotonic() - started
 
+    task_label = args.task.strip() if args.task else " ".join(args.prompt.strip().split()[:4])
+
     if not args.no_log:
         try:
             log_exchange(
@@ -416,6 +496,16 @@ def main() -> int:
                 prompt_tokens=prompt_tokens,
                 completion_tokens=completion_tokens,
                 total_tokens=total_tokens,
+                task=task_label,
+            )
+            tok_total = total_tokens if total_tokens is not None else max(1, round((len(user_content) + len(output_text)) / 4))
+            record_model_performance(
+                DEFAULT_PERF_JSON,
+                day=timestamp[:10],
+                model_id=resolved_model,
+                ok=(status == "OK"),
+                duration_s=duration_s,
+                tokens=tok_total,
             )
         except Exception as log_err:
             print(f"[ai-router-helper] Warning: failed to write log: {log_err}", file=sys.stderr)

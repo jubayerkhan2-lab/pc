@@ -21,6 +21,7 @@ Use `C:\Users\hp\.gemini\config\skills\ai-router-helper\ask_router.py` to query 
 ## When NOT to Use
 - Trivial 1–2 line edits on files already in your context.
 - Final verification — **always** inspect the exact cited lines with `read_file` and run `tsc` / `lint` / `build` / tests yourself. Never trust `ai-router` claims without checking.
+- **Always prompt `ai-router` in concise English:** Even when conversing with the user in Bengali, ask `ai-router` to respond in concise English (`Be concise in English`). It saves ~3x tokens and improves accuracy across all models.
 - **Tag every verified response:** After checking `ai-router`'s answer, tag it as `RIGHT` or `WRONG` so the Monitor tracks model accuracy:
   ```powershell
   python "C:\Users\hp\.gemini\config\skills\ai-router-helper\ask_router.py" --mark-last RIGHT
@@ -36,6 +37,7 @@ Use `C:\Users\hp\.gemini\config\skills\ai-router-helper\ask_router.py` to query 
 ```powershell
 python "C:\Users\hp\.gemini\config\skills\ai-router-helper\ask_router.py" `
   --mode fast `
+  --task "Audit route validation" `
   --prompt "List bugs or missing validation with exact L<line> numbers." `
   --file "F:\Projects\my-app\route.ts"
 ```

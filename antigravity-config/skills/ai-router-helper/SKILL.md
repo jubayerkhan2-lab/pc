@@ -19,8 +19,12 @@ Use `C:\Users\hp\.gemini\config\skills\ai-router-helper\ask_router.py` to query 
 - **Second-opinion review:** Ask `ai-router` to review a modified file for edge cases.
 
 ## When NOT to Use
-- Trivial 1–2 line edits on files already in your context.
+- Trivial 1–2 line edits or small targeted changes on files **already cached in your context**, where calling `ai-router` + verifying would cost more Antigravity tokens/turns than doing it directly.
+- Pure browser or shell tasks with no heavy file reading or code drafting.
 - Final verification — **always** inspect the exact cited lines with `read_file` and run `tsc` / `lint` / `build` / tests yourself. Never trust `ai-router` claims without checking.
+
+## Non-Blocking Execution
+- Do **not** sit idle waiting for `ask_router.py`. Run it with `WaitMsBeforeAsync: 500` (backgrounded) alongside other independent work (e.g., checking server/test status or preparing non-overlapping edits). Use its result if it succeeds; otherwise complete the work directly yourself.
 - **Always prompt `ai-router` in concise English:** Even when conversing with the user in Bengali, ask `ai-router` to respond in concise English (`Be concise in English`). It saves ~3x tokens and improves accuracy across all models.
 - **Tag every verified response:** After checking `ai-router`'s answer, tag it as `RIGHT` or `WRONG` so the Monitor tracks model accuracy:
   ```powershell

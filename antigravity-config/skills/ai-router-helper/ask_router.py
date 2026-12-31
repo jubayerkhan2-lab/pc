@@ -8,6 +8,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import uuid
 from datetime import datetime
 
 DEFAULT_URL = os.environ.get("AI_ROUTER_URL", "http://localhost:4100/v1/chat/completions")
@@ -186,10 +187,37 @@ def read_numbered_file(path: str, max_lines: int) -> str:
     return f"=== FILE: {path} ===\n{numbered}\n"
 
 
+def upsert_jsonl_record(log_jsonl_path: str, run_id: str, record: dict) -> None:
+    if not log_jsonl_path:
+        return
+    os.makedirs(os.path.dirname(log_jsonl_path), exist_ok=True)
+    lines: list[str] = []
+    if os.path.isfile(log_jsonl_path):
+        with open(log_jsonl_path, "r", encoding="utf-8", errors="replace") as f:
+            lines = [line.strip() for line in f if line.strip()]
+    encoded = json.dumps(record, ensure_ascii=False)
+    replaced = False
+    if run_id:
+        for idx in range(len(lines) - 1, -1, -1):
+            try:
+                obj = json.loads(lines[idx])
+                if obj.get("run_id") == run_id:
+                    lines[idx] = encoded
+                    replaced = True
+                    break
+            except Exception:
+                continue
+    if not replaced:
+        lines.append(encoded)
+    with open(log_jsonl_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
 def log_exchange(
     log_md_path: str,
     log_jsonl_path: str,
     *,
+    run_id: str = "",
     timestamp: str,
     model: str,
     resolved_model: str = "",
@@ -205,6 +233,7 @@ def log_exchange(
     total_tokens: int | None = None,
     verdict: str = "unverified",
     task: str = "",
+    write_md: bool = True,
 ) -> None:
     actual_model = resolved_model or model
     model_display = f"{model} -> {actual_model}" if actual_model != model else model
@@ -214,7 +243,7 @@ def log_exchange(
         else f"~{max(1, round((prompt_chars or len(prompt)) / 4))}->{max(1, round(len(response_text) / 4))} est"
     )
 
-    if log_md_path:
+    if write_md and log_md_path:
         os.makedirs(os.path.dirname(log_md_path), exist_ok=True)
         existing_body = ""
         if os.path.isfile(log_md_path):
@@ -237,8 +266,8 @@ def log_exchange(
             f.write(LOG_HEADER + entry + existing_body)
 
     if log_jsonl_path:
-        os.makedirs(os.path.dirname(log_jsonl_path), exist_ok=True)
         record = {
+            "run_id": run_id,
             "timestamp": timestamp,
             "model": model,
             "resolved_model": actual_model,
@@ -256,8 +285,7 @@ def log_exchange(
             "task": task,
             "response": response_text,
         }
-        with open(log_jsonl_path, "a", encoding="utf-8") as f:
-            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+        upsert_jsonl_record(log_jsonl_path, run_id, record)
 
 
 def _load_perf_data(perf_path: str) -> dict:
@@ -335,10 +363,18 @@ def mark_last_verdict(log_jsonl_path: str, verdict: str, perf_path: str = "") ->
         lines = [line.strip() for line in f if line.strip()]
     if not lines:
         return False
-    last = json.loads(lines[-1])
+    target_idx = len(lines) - 1
+    for idx in range(len(lines) - 1, -1, -1):
+        try:
+            if json.loads(lines[idx]).get("status") != "RUNNING":
+                target_idx = idx
+                break
+        except Exception:
+            continue
+    last = json.loads(lines[target_idx])
     old_verdict = str(last.get("verdict") or "unverified")
     last["verdict"] = verdict
-    lines[-1] = json.dumps(last, ensure_ascii=False)
+    lines[target_idx] = json.dumps(last, ensure_ascii=False)
     with open(log_jsonl_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     if perf_path:
@@ -435,6 +471,8 @@ def main() -> int:
 
     started = time.monotonic()
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    run_id = uuid.uuid4().hex[:12]
+    task_label = args.task.strip() if args.task else " ".join(args.prompt.strip().split()[:4])
     status = "OK"
     output_text = ""
     resolved_model = candidates[-1]
@@ -443,6 +481,28 @@ def main() -> int:
     total_tokens = None
     exit_code = 1
     errors: list[str] = []
+
+    if not args.no_log:
+        try:
+            log_exchange(
+                args.log_md,
+                args.log_jsonl,
+                run_id=run_id,
+                timestamp=timestamp,
+                model=mode_label,
+                resolved_model=candidates[0],
+                url=args.url,
+                prompt=args.prompt,
+                files=args.file,
+                status="RUNNING",
+                duration_s=0.0,
+                response_text="Running via ai-router...",
+                prompt_chars=len(user_content),
+                task=task_label,
+                write_md=False,
+            )
+        except Exception:
+            pass
 
     for candidate in candidates:
         try:
@@ -476,13 +536,12 @@ def main() -> int:
 
     duration_s = time.monotonic() - started
 
-    task_label = args.task.strip() if args.task else " ".join(args.prompt.strip().split()[:4])
-
     if not args.no_log:
         try:
             log_exchange(
                 args.log_md,
                 args.log_jsonl,
+                run_id=run_id,
                 timestamp=timestamp,
                 model=mode_label,
                 resolved_model=resolved_model,
@@ -497,6 +556,7 @@ def main() -> int:
                 completion_tokens=completion_tokens,
                 total_tokens=total_tokens,
                 task=task_label,
+                write_md=True,
             )
             tok_total = total_tokens if total_tokens is not None else max(1, round((len(user_content) + len(output_text)) / 4))
             record_model_performance(
